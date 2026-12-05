@@ -39,7 +39,11 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
 
   Future<void> _saveUrl() async {
     final url = _urlController.text.trim();
-    if (url.isEmpty || _saving) return;
+    if (_saving) return;
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Paste or enter a link first.')));
+      return;
+    }
     setState(() => _saving = true);
 
     try {
@@ -79,6 +83,22 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
       );
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _pasteLink() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
+      final text = data?.text?.trim();
+      if (text == null || text.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No text available. Copy a link and try again, or paste directly into the field.')));
+        return;
+      }
+      _urlController.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Clipboard access unavailable. Paste directly into the link field or type the URL.')));
     }
   }
 
@@ -296,14 +316,7 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyV, control: true): _pasteImageFromClipboard,
-        const SingleActivator(LogicalKeyboardKey.keyV, meta: true): _pasteImageFromClipboard,
-      },
-      child: Focus(
-        autofocus: true,
-        child: TodoistLightScope(
+    return TodoistLightScope(
           child: Scaffold(
           body: SafeArea(
               child: LayoutBuilder(
@@ -339,6 +352,8 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
                             TextField(
                               controller: _urlController,
                               keyboardType: TextInputType.url,
+                              enableInteractiveSelection: true,
+                              autocorrect: false,
                               textInputAction: TextInputAction.done,
                               onSubmitted: (_) => _saveUrl(),
                               decoration: InputDecoration(
@@ -357,6 +372,12 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
                               ),
                             ),
                             const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: _saving ? null : _pasteLink,
+                              icon: const Icon(Icons.content_paste),
+                              label: const Text('Paste link'),
+                            ),
+                            const SizedBox(height: 8),
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton.icon(
@@ -434,7 +455,7 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
                                       _understandingImage
                                           ? 'Looking for the resource, URL, creator, technologies, and when it will be useful again.'
                                           : (isDesktop
-                                              ? 'Drop files here, click to choose an image, or copy an image and press Ctrl+V / Cmd+V.'
+                                              ? 'Drop files here, click to choose an image, or use Paste image.'
                                               : 'Choose an image or use Paste image to capture your clipboard.'),
                                       textAlign: TextAlign.center,
                                       style: AppTypography.bodyMd.copyWith(color: TodoistLight.secondary),
@@ -477,8 +498,6 @@ class _SaveResourceScreenState extends State<SaveResourceScreen> {
               ),
             ),
         ),
-      ),
-      ),
     );
   }
 }
