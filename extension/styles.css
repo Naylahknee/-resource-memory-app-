@@ -13,3 +13,17 @@
 .session-tab input{width:auto;margin:0}
 .session-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-restore{padding:0 14px 12px}
+.page-capture{border:1px solid #ddd;border-radius:12px;padding:12px;margin:18px 0 22px}
+.page-capture h2{margin:0 0 6px;font-size:17px}
+.capture-title{font-size:13px;line-height:1.4;overflow-wrap:anywhere;margin:0 0 10px;color:#555}
+.capture-note{margin:10px 0;font-size:12px}
+.capture-note textarea{padding:8px;margin-top:5px}
+.capture-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.capture-grid button{margin:0;padding:8px 5px;font-size:13px}
+.capture-custom label{margin:12px 0 4px;font-size:12px}
+.capture-custom input{min-width:0;flex:1;margin:0;padding:8px;font-size:12px}
+.capture-custom button{flex:0 0 auto;width:auto;margin:0;padding:8px;font-size:12px}
+.capture-custom .actions{align-items:center}
+.page-capture .status{margin-bottom:0;overflow-wrap:anywhere}
+.session-heading{margin:0 0 8px;font-size:19px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #171717;outline-offset:3px}
